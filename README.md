@@ -56,7 +56,16 @@ Stop the stack with `Ctrl+C` or `docker compose down`. PostgreSQL data is kept i
 
 ## Local Kubernetes deployment
 
-The manifests in `deploy/k8s/` target a local Kubernetes cluster and expect the API image to be available to that cluster. Confirm that `kubectl` points to your local cluster before applying them.
+The manifests in `deploy/k8s/` target a local Kubernetes cluster and expect the API image to be available to that cluster. In Docker Desktop, create a **Kubeadm** single-node cluster for this local image workflow. Docker Desktop documents that its Kubeadm cluster works with the Docker image store; its Kind cluster uses the containerd image store.
+
+Before applying the manifests, confirm that `kubectl` points to Docker Desktop and the node is ready:
+
+```powershell
+kubectl config current-context
+kubectl get nodes
+```
+
+The context should be `docker-desktop` and the node should show `Ready`.
 
 ```powershell
 docker build -t task-api:local .
