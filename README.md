@@ -22,6 +22,7 @@ flowchart LR
 - Compose health checks for the API and database
 - GitHub Actions runs Ruff lint and formatting checks, builds the API image, and scans it for high/critical vulnerabilities on pushes and pull requests
 - Dependabot checks Python and GitHub Actions dependencies weekly
+- Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, and a non-root API container
 
 ## Run locally
 
@@ -53,6 +54,21 @@ Example request body for `POST /tasks`:
 
 Stop the stack with `Ctrl+C` or `docker compose down`. PostgreSQL data is kept in a named Docker volume between restarts. The credentials in `compose.yaml` are for local learning only; do not reuse them in a deployed environment.
 
+## Local Kubernetes deployment
+
+The manifests in `deploy/k8s/` target a local Kubernetes cluster and expect the API image to be available to that cluster. Confirm that `kubectl` points to your local cluster before applying them.
+
+```powershell
+docker build -t task-api:local .
+kubectl apply -f deploy/k8s/namespace.yaml
+kubectl -n task-api create secret generic task-api-db --from-literal=DATABASE_URL='postgresql://taskapp:taskapp@postgres:5432/taskapp' --from-literal=POSTGRES_DB=taskapp --from-literal=POSTGRES_USER=taskapp --from-literal=POSTGRES_PASSWORD=taskapp
+kubectl apply -f deploy/k8s/postgres.yaml
+kubectl apply -f deploy/k8s/api.yaml
+kubectl -n task-api port-forward service/task-api 8000:8000
+```
+
+Open `http://localhost:8000/docs`. The Kubernetes secret values above are disposable local-learning credentials. For a real environment, use managed secrets and a managed database. To remove the local deployment, delete the `task-api` namespace; this also deletes its database PVC and data.
+
 ## CI workflow
 
 The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the API image, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Automated tests and deployment are planned follow-up steps.
@@ -60,7 +76,7 @@ The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the 
 ## Roadmap
 
 1. Add an automated test suite and run it in CI.
-2. Add dependency and container image security scanning.
-3. Deploy to local Kubernetes and add resource configuration.
+2. Add dependency scanning and a software bill of materials.
+3. Add Helm packaging and a local ingress.
 4. Add metrics and dashboards.
 5. Add optional cloud infrastructure with Terraform.
