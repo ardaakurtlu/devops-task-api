@@ -20,7 +20,8 @@ flowchart LR
 - Docker Compose orchestration for local development
 - Separate liveness (`/health`) and readiness (`/ready`) endpoints
 - Compose health checks for the API and database
-- GitHub Actions builds the API container on pushes and pull requests
+- GitHub Actions runs Ruff lint and formatting checks, builds the API image, and scans it for high/critical vulnerabilities on pushes and pull requests
+- Dependabot checks Python and GitHub Actions dependencies weekly
 
 ## Run locally
 
@@ -54,7 +55,7 @@ Stop the stack with `Ctrl+C` or `docker compose down`. PostgreSQL data is kept i
 
 ## CI workflow
 
-The workflow in `.github/workflows/ci.yml` builds the API image for every push and pull request. Automated tests, dependency checks, image scanning, and deployment are planned follow-up steps.
+The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the API image, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Automated tests and deployment are planned follow-up steps.
 
 ## Roadmap
 
