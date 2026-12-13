@@ -22,7 +22,7 @@ flowchart LR
 - Compose health checks for the API and database
 - GitHub Actions runs Ruff lint and formatting checks, builds the API image, and scans it for high/critical vulnerabilities on pushes and pull requests
 - Dependabot checks Python and GitHub Actions dependencies weekly
-- Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, and a non-root API container
+- Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, a PostgreSQL startup wait, and a non-root API container
 
 ## Run locally
 
