@@ -86,6 +86,29 @@ helm template task-api .\charts\task-api --namespace task-api
 
 The optional Ingress is disabled by default. The Prometheus and Grafana resources remain in `deploy/k8s/`.
 
+For a local Helm deployment through Traefik, first install the Traefik controller:
+
+```powershell
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+helm upgrade --install traefik traefik/traefik --namespace traefik --create-namespace
+kubectl -n traefik rollout status deployment/traefik
+```
+
+Build the API image for the Docker Desktop Kubeadm cluster, create a separate namespace and its local-only database Secret, then install the chart with Ingress enabled:
+
+```powershell
+docker build -t task-api:security-v1 .
+kubectl create namespace task-api-helm
+kubectl -n task-api-helm create secret generic task-api-db --from-literal=DATABASE_URL='postgresql://taskapp:taskapp@postgres:5432/taskapp' --from-literal=POSTGRES_DB=taskapp --from-literal=POSTGRES_USER=taskapp --from-literal=POSTGRES_PASSWORD=taskapp
+helm upgrade --install task-api charts/task-api --namespace task-api-helm --set ingress.enabled=true
+kubectl -n task-api-helm rollout status statefulset/postgres
+kubectl -n task-api-helm rollout status deployment/task-api
+kubectl -n task-api-helm get ingress
+```
+
+The default Ingress host is `localhost` and the class is `traefik`. Open `http://localhost/health` to verify the route. These credentials and the local namespace are for learning; delete the `task-api-helm` namespace when the demo is no longer needed.
+
 ### Prometheus and Grafana monitoring
 
 The Prometheus manifest also defines two alert rules. Apply it and restart Prometheus so it loads the updated configuration:

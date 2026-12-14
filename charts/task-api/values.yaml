@@ -25,5 +25,5 @@ resources:
 
 ingress:
   enabled: false
-  className: nginx
-  host: task-api.local
+  className: traefik
+  host: localhost

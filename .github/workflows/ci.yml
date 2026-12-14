@@ -44,6 +44,9 @@ jobs:
       - name: Render Helm chart
         run: helm template task-api charts/task-api --namespace task-api
 
+      - name: Render Helm chart with Ingress
+        run: helm template task-api charts/task-api --namespace task-api --set ingress.enabled=true
+
       - name: Build container image
         run: docker build --tag task-api:${{ github.sha }} .
 
