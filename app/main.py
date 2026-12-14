@@ -1,12 +1,12 @@
 import os
-from time import perf_counter
 from contextlib import asynccontextmanager
+from time import perf_counter
 
 import psycopg
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from pydantic import BaseModel, Field
 
 
 DATABASE_URL = os.getenv(
