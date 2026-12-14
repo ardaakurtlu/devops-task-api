@@ -52,7 +52,7 @@ spec:
                   key: POSTGRES_USER
       containers:
         - name: api
-          image: task-api:local
+          image: task-api:metrics-v1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

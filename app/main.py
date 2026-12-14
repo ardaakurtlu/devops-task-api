@@ -1,9 +1,12 @@
 import os
+from time import perf_counter
 from contextlib import asynccontextmanager
 
 import psycopg
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 
 DATABASE_URL = os.getenv(
@@ -33,6 +36,30 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Task API", version="0.1.0", lifespan=lifespan)
 
+HTTP_REQUESTS = Counter(
+    "task_api_http_requests_total",
+    "Total HTTP requests",
+    ["method", "path", "status"],
+)
+HTTP_REQUEST_DURATION = Histogram(
+    "task_api_http_request_duration_seconds",
+    "HTTP request duration in seconds",
+    ["method", "path"],
+)
+
+
+@app.middleware("http")
+async def collect_http_metrics(request, call_next):
+    started_at = perf_counter()
+    response = await call_next(request)
+    path = request.url.path
+    if path != "/metrics":
+        HTTP_REQUESTS.labels(request.method, path, str(response.status_code)).inc()
+        HTTP_REQUEST_DURATION.labels(request.method, path).observe(
+            perf_counter() - started_at
+        )
+    return response
+
 
 class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
@@ -47,6 +74,11 @@ class Task(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/ready")

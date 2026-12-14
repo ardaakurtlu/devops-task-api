@@ -68,7 +68,7 @@ kubectl get nodes
 The context should be `docker-desktop` and the node should show `Ready`.
 
 ```powershell
-docker build -t task-api:local .
+docker build -t task-api:metrics-v1 .
 kubectl apply -f deploy/k8s/namespace.yaml
 kubectl -n task-api create secret generic task-api-db --from-literal=DATABASE_URL='postgresql://taskapp:taskapp@postgres:5432/taskapp' --from-literal=POSTGRES_DB=taskapp --from-literal=POSTGRES_USER=taskapp --from-literal=POSTGRES_PASSWORD=taskapp
 kubectl apply -f deploy/k8s/postgres.yaml
