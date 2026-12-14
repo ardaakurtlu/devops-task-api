@@ -100,11 +100,12 @@ kubectl -n task-api port-forward service/grafana 3000:3000
 Prometheus is at `http://localhost:9090/targets`; Grafana is at `http://localhost:3000`. Sign in with the local `grafana-admin` Secret values. The current demo password is only for local practice; change it before exposing Grafana outside your computer.
 
 ```powershell
-docker build -t task-api:metrics-v1 .
+docker build -t task-api:security-v1 .
 kubectl apply -f deploy/k8s/namespace.yaml
 kubectl -n task-api create secret generic task-api-db --from-literal=DATABASE_URL='postgresql://taskapp:taskapp@postgres:5432/taskapp' --from-literal=POSTGRES_DB=taskapp --from-literal=POSTGRES_USER=taskapp --from-literal=POSTGRES_PASSWORD=taskapp
 kubectl apply -f deploy/k8s/postgres.yaml
 kubectl apply -f deploy/k8s/api.yaml
+kubectl -n task-api rollout status deployment/task-api
 kubectl -n task-api port-forward service/task-api 8000:8000
 ```
 
