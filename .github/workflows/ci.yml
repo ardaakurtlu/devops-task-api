@@ -16,6 +16,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3.1.2
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+        working-directory: infra/terraform
+
+      - name: Initialize Terraform providers
+        run: terraform init -backend=false -lockfile=readonly
+        working-directory: infra/terraform
+
+      - name: Validate Terraform configuration
+        run: terraform validate
+        working-directory: infra/terraform
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:

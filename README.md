@@ -152,9 +152,25 @@ Open `http://localhost:8000/docs`. The Kubernetes secret values above are dispos
 
 ## CI workflow
 
-The workflow in `.github/workflows/ci.yml` runs Ruff lint and formatting checks, the API test suite, Helm chart linting and rendering, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
+The workflow in `.github/workflows/ci.yml` runs Terraform formatting and validation, Ruff lint and formatting checks, the API test suite, Helm chart linting and rendering, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. Terraform validation uses the committed provider lock file and does not need AWS credentials or create cloud resources. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
+
+## Terraform: AWS image registry
+
+`infra/terraform` defines a private Amazon ECR repository for the API image. It enables image scanning on push, immutable tags, AES-256 encryption, and lifecycle cleanup for old images. Terraform only describes the infrastructure; `init`, `validate`, and `plan` do not create AWS resources. Running `apply` creates the repository, and ECR storage and image scanning may incur AWS charges. Do not apply it until you have reviewed the plan and checked current AWS pricing for your account and region.
+
+With Terraform and AWS credentials configured, run these commands from the repository root:
+
+```powershell
+terraform -chdir=infra/terraform fmt -check
+terraform -chdir=infra/terraform init
+terraform -chdir=infra/terraform validate
+terraform -chdir=infra/terraform plan
+```
+
+The plan should show one ECR repository and one lifecycle policy. The next step after reviewing this foundation is to connect GitHub Actions to AWS using OIDC, so CI can publish images without storing long-lived AWS access keys in GitHub secrets.
 
 ## Roadmap
 
-1. Add Helm packaging and a local ingress.
-2. Add optional cloud infrastructure with Terraform.
+1. Connect GitHub Actions to AWS with OIDC and publish versioned images to ECR.
+2. Add an optional, cost-controlled cloud deployment using Terraform and Helm.
+3. Add deployment checks and document cleanup and cost controls.
