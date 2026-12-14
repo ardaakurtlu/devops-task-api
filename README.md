@@ -27,6 +27,10 @@ flowchart LR
 - Prometheus alert rules for an unavailable API target and elevated 5xx responses
 - Grafana dashboard provisioned from a version-controlled JSON file, with request rate, p95 latency, request volume, and 5xx panels
 
+## Grafana dashboard
+
+![Task API Grafana dashboard](docs/images/grafana-dashboard.png)
+
 ## Run locally
 
 Requirements: Docker Desktop or Docker Engine with the Compose plugin.
