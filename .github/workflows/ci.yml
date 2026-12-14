@@ -10,6 +10,8 @@ permissions:
 jobs:
   quality-and-security:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -30,6 +32,14 @@ jobs:
 
       - name: Build container image
         run: docker build --tag task-api:${{ github.sha }} .
+
+      - name: Generate container SBOM
+        uses: anchore/sbom-action@v0.24.3
+        with:
+          image: task-api:${{ github.sha }}
+          format: spdx-json
+          artifact-name: task-api-sbom.spdx.json
+          upload-release-assets: false
 
       - name: Scan container image for vulnerabilities
         uses: aquasecurity/trivy-action@0.36.0

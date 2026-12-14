@@ -20,7 +20,7 @@ flowchart LR
 - Docker Compose orchestration for local development
 - Separate liveness (`/health`) and readiness (`/ready`) endpoints
 - Compose health checks for the API and database
-- GitHub Actions runs Ruff lint and formatting checks, builds the API image, and scans it for high/critical vulnerabilities on pushes and pull requests
+- GitHub Actions runs Ruff lint and formatting checks, builds the API image, generates a downloadable SPDX SBOM, and scans the image for high/critical vulnerabilities on pushes and pull requests
 - Dependabot checks Python and GitHub Actions dependencies weekly
 - Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, a PostgreSQL startup wait, and a non-root API container
 - Prometheus deployment that scrapes API metrics every 15 seconds
@@ -112,7 +112,7 @@ Open `http://localhost:8000/docs`. The Kubernetes secret values above are dispos
 
 ## CI workflow
 
-The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the API image, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Automated tests and deployment are planned follow-up steps.
+The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly. Automated tests and deployment are planned follow-up steps.
 
 ## Roadmap
 
