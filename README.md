@@ -156,7 +156,20 @@ The workflow in `.github/workflows/ci.yml` runs Terraform formatting and validat
 
 ## Terraform: AWS image registry
 
-`infra/terraform` defines a private Amazon ECR repository for the API image. It enables image scanning on push, immutable tags, AES-256 encryption, and lifecycle cleanup for old images. Terraform only describes the infrastructure; `init`, `validate`, and `plan` do not create AWS resources. Running `apply` creates the repository, and ECR storage and image scanning may incur AWS charges. Do not apply it until you have reviewed the plan and checked current AWS pricing for your account and region.
+`infra/terraform` defines a private Amazon ECR repository for the API image and an IAM role for GitHub Actions. The repository enables image scanning on push, immutable tags, AES-256 encryption, and lifecycle cleanup for old images. The role uses GitHub OIDC instead of long-lived AWS keys and is restricted to this repository's `main` branch. Its ECR permissions allow pushing to this repository only.
+
+GitHub's immutable OIDC subject includes numeric owner and repository IDs for repositories created after July 15, 2026. Retrieve the IDs with GitHub CLI, then save them in the ignored local file `infra/terraform/terraform.tfvars`:
+
+```powershell
+gh api repos/ardaakurtlu/devops-task-api --jq '{owner_id: .owner.id, repository_id: .id}'
+```
+
+```hcl
+github_owner_id      = "<owner_id from the command>"
+github_repository_id = "<repository_id from the command>"
+```
+
+Terraform only describes the infrastructure; `init`, `validate`, and `plan` do not create AWS resources. Running `apply` creates the ECR repository and IAM resources. ECR storage and image scanning may incur AWS charges. Review the plan and current AWS pricing before applying. If the account already has the GitHub OIDC provider, import the existing provider into Terraform instead of creating a duplicate.
 
 With Terraform and AWS credentials configured, run these commands from the repository root:
 
@@ -167,7 +180,7 @@ terraform -chdir=infra/terraform validate
 terraform -chdir=infra/terraform plan
 ```
 
-The plan should show one ECR repository and one lifecycle policy. The next step after reviewing this foundation is to connect GitHub Actions to AWS using OIDC, so CI can publish images without storing long-lived AWS access keys in GitHub secrets.
+The plan should show the ECR repository, lifecycle policy, OIDC provider, and restricted IAM role. A plan still requires AWS credentials to read the account. The next step after reviewing this foundation is to connect the IAM role to a GitHub Actions publishing workflow.
 
 ## Roadmap
 
