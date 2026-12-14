@@ -34,7 +34,7 @@ jobs:
         run: docker build --tag task-api:${{ github.sha }} .
 
       - name: Generate container SBOM
-        uses: anchore/sbom-action@v0.24.3
+        uses: anchore/sbom-action@v0.24.4
         with:
           image: task-api:${{ github.sha }}
           format: spdx-json
