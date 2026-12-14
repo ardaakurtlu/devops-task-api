@@ -152,7 +152,7 @@ Open `http://localhost:8000/docs`. The Kubernetes secret values above are dispos
 
 ## CI workflow
 
-The workflow in `.github/workflows/ci.yml` runs Terraform formatting and validation, Ruff lint and formatting checks, the API test suite, Helm chart linting and rendering, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. Terraform validation uses the committed provider lock file and does not need AWS credentials or create cloud resources. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
+The workflow in `.github/workflows/ci.yml` runs Terraform formatting and validation, Ruff lint and formatting checks, the API test suite, Helm chart linting and rendering, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. Terraform validation uses the committed provider lock file and does not need AWS credentials or create cloud resources. An optional job publishes an immutable SHA-tagged image to ECR on pushes to `main` when the repository variable `AWS_ROLE_ARN` is configured. It authenticates with GitHub OIDC and needs no stored AWS access keys. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
 
 ## Terraform: AWS image registry
 
@@ -180,10 +180,11 @@ terraform -chdir=infra/terraform validate
 terraform -chdir=infra/terraform plan
 ```
 
-The plan should show the ECR repository, lifecycle policy, OIDC provider, and restricted IAM role. A plan still requires AWS credentials to read the account. The next step after reviewing this foundation is to connect the IAM role to a GitHub Actions publishing workflow.
+The plan should show the ECR repository, lifecycle policy, OIDC provider, and restricted IAM role. A plan still requires AWS credentials to read the account. After applying the reviewed infrastructure, copy the `github_actions_role_arn` output into the repository's **Settings → Secrets and variables → Actions → Variables** as `AWS_ROLE_ARN`.
+
+The ECR publishing job then runs on pushes to `main` and tags images with the full Git commit SHA.
 
 ## Roadmap
 
-1. Connect GitHub Actions to AWS with OIDC and publish versioned images to ECR.
-2. Add an optional, cost-controlled cloud deployment using Terraform and Helm.
-3. Add deployment checks and document cleanup and cost controls.
+1. Add an optional, cost-controlled cloud deployment using Terraform and Helm.
+2. Add deployment checks and document cleanup and cost controls.
