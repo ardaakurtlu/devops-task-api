@@ -23,6 +23,7 @@ flowchart LR
 - GitHub Actions runs Ruff lint and formatting checks, builds the API image, and scans it for high/critical vulnerabilities on pushes and pull requests
 - Dependabot checks Python and GitHub Actions dependencies weekly
 - Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, a PostgreSQL startup wait, and a non-root API container
+- Prometheus deployment that scrapes API metrics every 15 seconds
 
 ## Run locally
 
