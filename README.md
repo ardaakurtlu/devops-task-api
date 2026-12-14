@@ -75,6 +75,17 @@ kubectl get nodes
 
 The context should be `docker-desktop` and the node should show `Ready`.
 
+### Helm chart
+
+The chart in `charts/task-api/` packages the API and PostgreSQL resources. It expects the `task-api-db` Secret to exist in the release namespace with `DATABASE_URL`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` keys. Validate the chart locally with:
+
+```powershell
+helm lint .\charts\task-api
+helm template task-api .\charts\task-api --namespace task-api
+```
+
+The optional Ingress is disabled by default. The Prometheus and Grafana resources remain in `deploy/k8s/`.
+
 ### Prometheus and Grafana monitoring
 
 The Prometheus manifest also defines two alert rules. Apply it and restart Prometheus so it loads the updated configuration:
@@ -118,7 +129,7 @@ Open `http://localhost:8000/docs`. The Kubernetes secret values above are dispos
 
 ## CI workflow
 
-The workflow in `.github/workflows/ci.yml` runs Ruff lint and formatting checks, the API test suite, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
+The workflow in `.github/workflows/ci.yml` runs Ruff lint and formatting checks, the API test suite, Helm chart linting and rendering, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
 
 ## Roadmap
 

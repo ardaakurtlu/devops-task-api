@@ -1,0 +1,29 @@
+replicaCount: 2
+
+image:
+  repository: task-api
+  tag: security-v1
+  pullPolicy: IfNotPresent
+
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+
+databaseSecret: task-api-db
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+ingress:
+  enabled: false
+  className: nginx
+  host: task-api.local
