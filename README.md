@@ -24,6 +24,7 @@ flowchart LR
 - Dependabot checks Python and GitHub Actions dependencies weekly
 - Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, a PostgreSQL startup wait, and a non-root API container
 - Prometheus deployment that scrapes API metrics every 15 seconds
+- Prometheus alert rules for an unavailable API target and elevated 5xx responses
 - Grafana dashboard provisioned from a version-controlled JSON file, with request rate, p95 latency, request volume, and 5xx panels
 
 ## Run locally
@@ -70,6 +71,16 @@ kubectl get nodes
 The context should be `docker-desktop` and the node should show `Ready`.
 
 ### Prometheus and Grafana monitoring
+
+The Prometheus manifest also defines two alert rules. Apply it and restart Prometheus so it loads the updated configuration:
+
+```powershell
+kubectl apply -f deploy/k8s/prometheus.yaml
+kubectl -n task-api rollout restart deployment/prometheus
+kubectl -n task-api rollout status deployment/prometheus
+```
+
+Then open `http://localhost:9090/alerts` using the existing Prometheus port-forward. These rules show alert state in Prometheus; email or chat notifications need a separately configured Alertmanager.
 
 Create the dashboard ConfigMap from the JSON file in the repository, then apply the Grafana manifests. The dashboard is provisioned under the existing `Task API Overview` UID, so Grafana keeps its URL while the dashboard definition remains reviewable in Git.
 
