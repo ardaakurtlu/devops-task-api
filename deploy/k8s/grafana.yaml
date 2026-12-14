@@ -15,6 +15,24 @@ data:
         editable: false
 ---
 apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: task-api
+data:
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: task-api
+        orgId: 1
+        folder: Task API
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /etc/grafana/dashboards/task-api
+---
+apiVersion: v1
 kind: Service
 metadata:
   name: grafana
@@ -66,6 +84,12 @@ spec:
             - name: datasource
               mountPath: /etc/grafana/provisioning/datasources
               readOnly: true
+            - name: dashboard-provider
+              mountPath: /etc/grafana/provisioning/dashboards
+              readOnly: true
+            - name: dashboard
+              mountPath: /etc/grafana/dashboards/task-api
+              readOnly: true
             - name: data
               mountPath: /var/lib/grafana
           readinessProbe:
@@ -89,5 +113,14 @@ spec:
         - name: datasource
           configMap:
             name: grafana-datasource
+        - name: dashboard-provider
+          configMap:
+            name: grafana-dashboard-provider
+        - name: dashboard
+          configMap:
+            name: grafana-dashboard
+            items:
+              - key: task-api-overview.json
+                path: task-api-overview.json
         - name: data
           emptyDir: {}

@@ -24,6 +24,7 @@ flowchart LR
 - Dependabot checks Python and GitHub Actions dependencies weekly
 - Kubernetes manifests with persistent PostgreSQL storage, resource limits, probes, a PostgreSQL startup wait, and a non-root API container
 - Prometheus deployment that scrapes API metrics every 15 seconds
+- Grafana dashboard provisioned from a version-controlled JSON file, with request rate, p95 latency, request volume, and 5xx panels
 
 ## Run locally
 
@@ -68,6 +69,25 @@ kubectl get nodes
 
 The context should be `docker-desktop` and the node should show `Ready`.
 
+### Prometheus and Grafana monitoring
+
+Create the dashboard ConfigMap from the JSON file in the repository, then apply the Grafana manifests. The dashboard is provisioned under the existing `Task API Overview` UID, so Grafana keeps its URL while the dashboard definition remains reviewable in Git.
+
+```powershell
+kubectl -n task-api create configmap grafana-dashboard --from-file=task-api-overview.json=deploy/grafana/task-api-overview.json --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f deploy/k8s/grafana.yaml
+kubectl -n task-api rollout status deployment/grafana
+```
+
+Open separate PowerShell windows for port forwarding, then browse the local UIs:
+
+```powershell
+kubectl -n task-api port-forward service/prometheus 9090:9090
+kubectl -n task-api port-forward service/grafana 3000:3000
+```
+
+Prometheus is at `http://localhost:9090/targets`; Grafana is at `http://localhost:3000`. Sign in with the local `grafana-admin` Secret values. The current demo password is only for local practice; change it before exposing Grafana outside your computer.
+
 ```powershell
 docker build -t task-api:metrics-v1 .
 kubectl apply -f deploy/k8s/namespace.yaml
@@ -88,5 +108,4 @@ The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the 
 1. Add an automated test suite and run it in CI.
 2. Add dependency scanning and a software bill of materials.
 3. Add Helm packaging and a local ingress.
-4. Add metrics and dashboards.
-5. Add optional cloud infrastructure with Terraform.
+4. Add optional cloud infrastructure with Terraform.
