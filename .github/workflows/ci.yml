@@ -27,7 +27,7 @@ jobs:
         working-directory: infra/terraform
 
       - name: Initialize Terraform providers
-        run: terraform init -backend=false -lockfile=readonly
+        run: terraform init -backend=false
         working-directory: infra/terraform
 
       - name: Validate Terraform configuration
