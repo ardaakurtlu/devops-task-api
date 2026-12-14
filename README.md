@@ -26,6 +26,7 @@ flowchart LR
 - Prometheus deployment that scrapes API metrics every 15 seconds
 - Prometheus alert rules for an unavailable API target and elevated 5xx responses
 - Grafana dashboard provisioned from a version-controlled JSON file, with request rate, p95 latency, request volume, and 5xx panels
+- Automated API tests for health/readiness, task operations, validation, error handling, and Prometheus metrics
 
 ## Grafana dashboard
 
@@ -117,11 +118,9 @@ Open `http://localhost:8000/docs`. The Kubernetes secret values above are dispos
 
 ## CI workflow
 
-The workflow in `.github/workflows/ci.yml` runs code quality checks, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly. Automated tests and deployment are planned follow-up steps.
+The workflow in `.github/workflows/ci.yml` runs Ruff lint and formatting checks, the API test suite, builds the API image, generates an SPDX software bill of materials (SBOM) as a downloadable workflow artifact, and scans the image for high and critical vulnerabilities on every push and pull request. The scan fails CI when it finds an unfixed high or critical issue. Dependabot checks Python and GitHub Actions dependencies weekly.
 
 ## Roadmap
 
-1. Add an automated test suite and run it in CI.
-2. Add dependency scanning and a software bill of materials.
-3. Add Helm packaging and a local ingress.
-4. Add optional cloud infrastructure with Terraform.
+1. Add Helm packaging and a local ingress.
+2. Add optional cloud infrastructure with Terraform.
