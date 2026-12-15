@@ -109,6 +109,24 @@ kubectl -n task-api-helm get ingress
 
 The default Ingress host is `localhost` and the class is `traefik`. Open `http://localhost/health` to verify the route. These credentials and the local namespace are for learning; delete the `task-api-helm` namespace when the demo is no longer needed.
 
+### Deploy the image published to Amazon ECR
+
+The CI workflow publishes the image to a private ECR repository with the full commit SHA as its tag. To deploy that image to the existing local Helm release, first make sure Docker Desktop Kubernetes is ready and sign in to AWS CLI. ECR login tokens expire after 12 hours, so refresh the Kubernetes pull Secret before scheduling pods with an expired token.
+
+```powershell
+$awsAccountId = aws sts get-caller-identity --profile task-api-login --query Account --output text
+$ecrRegistry = "$awsAccountId.dkr.ecr.eu-north-1.amazonaws.com"
+$ecrPassword = aws ecr get-login-password --profile task-api-login --region eu-north-1
+kubectl -n task-api-helm create secret docker-registry ecr-pull --docker-server=$ecrRegistry --docker-username=AWS --docker-password=$ecrPassword --dry-run=client -o yaml | kubectl apply -f -
+$imageTag = (git rev-parse HEAD).Trim()
+helm upgrade task-api .\charts\task-api --namespace task-api-helm --reuse-values --set-string image.repository="$ecrRegistry/devops-task-api" --set-string image.tag=$imageTag --set-string 'imagePullSecrets[0].name=ecr-pull'
+Remove-Variable ecrPassword,awsAccountId,ecrRegistry
+kubectl -n task-api-helm rollout status deployment/task-api
+kubectl -n task-api-helm port-forward service/task-api 8000:8000
+```
+
+Open `http://localhost:8000/docs` to verify the API. The pull Secret contains a temporary ECR token; do not print or commit it.
+
 ### Prometheus and Grafana monitoring
 
 The Prometheus manifest also defines two alert rules. Apply it and restart Prometheus so it loads the updated configuration:

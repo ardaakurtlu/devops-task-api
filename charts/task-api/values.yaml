@@ -4,6 +4,7 @@ image:
   repository: task-api
   tag: security-v1
   pullPolicy: IfNotPresent
+imagePullSecrets: []
 
 postgres:
   image: postgres:16-alpine
