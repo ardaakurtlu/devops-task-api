@@ -14,8 +14,8 @@ data:
       - job_name: task-api
         metrics_path: /metrics
         static_configs:
-          - targets:
-              - task-api.task-api.svc.cluster.local:8000
+            - targets:
+                - task-api.task-api-helm.svc.cluster.local:8000
   alerts.yml: |
     groups:
       - name: task-api
