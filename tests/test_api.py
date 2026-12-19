@@ -1,6 +1,7 @@
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from prometheus_client import REGISTRY
 
 from app import main
 
@@ -127,3 +128,31 @@ def test_metrics_endpoint_exposes_http_request_counters(client):
     assert 'task_api_http_requests_total{method="GET",path="/health",status="200"}' in (
         response.text
     )
+
+
+def test_unhandled_errors_are_counted_as_500(database, monkeypatch):
+    def unavailable_connection():
+        raise psycopg.OperationalError("connection refused")
+
+    labels = {"method": "GET", "path": "/tasks"}
+
+    def samples():
+        return (
+            REGISTRY.get_sample_value(
+                "task_api_http_requests_total", {**labels, "status": "500"}
+            )
+            or 0,
+            REGISTRY.get_sample_value(
+                "task_api_http_request_duration_seconds_count", labels
+            )
+            or 0,
+        )
+
+    with TestClient(main.app, raise_server_exceptions=False) as client:
+        monkeypatch.setattr(main, "get_connection", unavailable_connection)
+        requests_before, durations_before = samples()
+
+        response = client.get("/tasks")
+
+    assert response.status_code == 500
+    assert samples() == (requests_before + 1, durations_before + 1)

@@ -47,16 +47,25 @@ HTTP_REQUEST_DURATION = Histogram(
 )
 
 
-@app.middleware("http")
-async def collect_http_metrics(request, call_next):
-    started_at = perf_counter()
-    response = await call_next(request)
+def record_request(request, status_code, started_at):
     path = request.url.path
     if path != "/metrics":
-        HTTP_REQUESTS.labels(request.method, path, str(response.status_code)).inc()
+        HTTP_REQUESTS.labels(request.method, path, str(status_code)).inc()
         HTTP_REQUEST_DURATION.labels(request.method, path).observe(
             perf_counter() - started_at
         )
+
+
+@app.middleware("http")
+async def collect_http_metrics(request, call_next):
+    started_at = perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        # Unhandled errors become a 500 outside this middleware, so count them here.
+        record_request(request, 500, started_at)
+        raise
+    record_request(request, response.status_code, started_at)
     return response
 
 
